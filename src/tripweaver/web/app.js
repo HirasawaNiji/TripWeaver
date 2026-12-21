@@ -4,7 +4,8 @@ const money=v=>`¥${Number(v).toLocaleString("zh-CN",{maximumFractionDigits:0})}
 const hm=v=>new Date(v).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});
 const dateLabel=v=>new Date(`${v}T00:00:00`).toLocaleDateString("zh-CN",{month:"short",day:"numeric",weekday:"short"});
 const badge=s=>`<span class="source-badge ${esc(s?.status)}">${esc(s?.status||"UNKNOWN")} · ${esc(s?.provider||"unknown")}</span>`;
-async function api(url,options={}){const r=await fetch(url,{headers:{"Content-Type":"application/json"},...options});const d=await r.json();if(!r.ok){const detail=d.detail,err=new Error(typeof detail==="string"?detail:detail?.message||"请求失败");err.detail=detail;throw err}return d}
+const BASE=window.location.pathname.replace(/\/+$/,"");
+async function api(url,options={}){const target=url.startsWith("/")?BASE+url:url;const r=await fetch(target,{headers:{"Content-Type":"application/json"},...options});const d=await r.json();if(!r.ok){const detail=d.detail,err=new Error(typeof detail==="string"?detail:detail?.message||"请求失败");err.detail=detail;throw err}return d}
 function setStatus(text){$("#status").textContent=text}
 function showProgress(active=5){const labels=["理解需求","冻结数据","生成候选","约束验证","准备交互"];$("#progress").classList.remove("hidden");$("#progress").innerHTML=labels.map((x,i)=>`<span class="${i<active?"done":""}">${i+1}. ${x}</span>`).join("")}
 
